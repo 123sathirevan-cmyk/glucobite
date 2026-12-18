@@ -1,0 +1,9 @@
+{
+  "appId": "com.glucobite.app",
+  "appName": "GlucoBite",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#f4f6fb"
+  }
+}
