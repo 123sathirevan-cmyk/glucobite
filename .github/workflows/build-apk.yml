@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - 'www/**'
+      - 'logo.svg'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
@@ -30,6 +31,15 @@ jobs:
         run: npm install
       - name: Create Android project
         run: npx cap add android
+      - name: Create launcher icon from GlucoBite logo
+        run: |
+          npm install --no-save sharp
+          mkdir -p assets
+          node --input-type=module -e "import sharp from 'sharp'; await sharp('logo.svg', { density: 384 }).resize(1024, 1024, { fit: 'contain', background: '#101b38' }).png().toFile('assets/icon.png')"
+      - name: Generate Android launcher icons
+        run: |
+          npm install --no-save @capacitor/assets
+          npx capacitor-assets generate --android
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
