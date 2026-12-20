@@ -1,0 +1,48 @@
+name: Build Sugar Care 3D APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'sugar-care-3d/**'
+      - '.github/workflows/build-sugar-care-3d.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sugar-care-3d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install dependencies
+        run: npm install
+      - name: Convert launcher SVG to PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          mkdir -p assets
+          convert -background none assets/icon.svg -resize 1024x1024 assets/icon.png
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Sync web app
+        run: npx cap sync android
+      - name: Generate launcher icons
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#064e3b' --iconBackgroundColorDark '#064e3b'
+      - name: Sync generated assets
+        run: npx cap sync android
+      - name: Build debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sugar-care-3d-debug-apk
+          path: sugar-care-3d/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
